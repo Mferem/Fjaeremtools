@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Liten laster som ligger i Revit sin Addins-mappe. Revit låser DLL-en mens programmet er åpent,
+    så denne skal nesten aldri endres. Den laster selve addinen fra nyeste versjonsmappe under
+    %LOCALAPPDATA%\Fjaeremtools\Revit<år>\versions, så en ny versjon kan legges ved siden av
+    og tas i bruk ved neste oppstart.
+  -->
+  <Import Project="..\..\build\Revit.props" />
+  <PropertyGroup>
+    <RootNamespace>Fjaeremtools.Loader</RootNamespace>
+    <AssemblyName>Fjaeremtools.Loader</AssemblyName>
+    <!-- Fast versjon: lasteren bygges likt hver gang, så hash-sjekken under hopper over kopiering. -->
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Fjaeremtools.Tests" />
+    <None Include="Fjaeremtools.addin" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Kopier lasteren og .addin-fila til Revit, men bare hvis innholdet er endret.
+       Er fila låst (Revit er åpen), blir det en advarsel, ikke en feil. -->
+  <Target Name="DeployLoader" AfterTargets="Build" Condition="'$(OS)' == 'Windows_NT' and '$(DeployToRevit)' != 'false'">
+    <PropertyGroup>
+      <LoaderDest>$(RevitAddinsDir)\Fjaeremtools\Fjaeremtools.Loader.dll</LoaderDest>
+    </PropertyGroup>
+    <GetFileHash Files="$(TargetPath)">
+      <Output TaskParameter="Hash" PropertyName="NewLoaderHash" />
+    </GetFileHash>
+    <GetFileHash Files="$(LoaderDest)" Condition="Exists('$(LoaderDest)')">
+      <Output TaskParameter="Hash" PropertyName="OldLoaderHash" />
+    </GetFileHash>
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(RevitAddinsDir)\Fjaeremtools"
+          Condition="'$(NewLoaderHash)' != '$(OldLoaderHash)'" ContinueOnError="WarnAndContinue" Retries="0" />
+    <Copy SourceFiles="Fjaeremtools.addin" DestinationFolder="$(RevitAddinsDir)" SkipUnchangedFiles="true"
+          ContinueOnError="WarnAndContinue" Retries="0" />
+    <Message Importance="high" Condition="'$(NewLoaderHash)' == '$(OldLoaderHash)'"
+             Text="Fjaeremtools: lasteren er uendret i $(RevitAddinsDir)." />
+  </Target>
+</Project>

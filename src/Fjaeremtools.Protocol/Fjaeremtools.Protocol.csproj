@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Felles protokoll: verktøydefinisjoner, meldinger og pipe. Ingen Revit-referanse, så den kan testes overalt. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Fjaeremtools.Protocol</RootNamespace>
+  </PropertyGroup>
+</Project>

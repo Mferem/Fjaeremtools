@@ -1,0 +1,47 @@
+<Project>
+  <!--
+    Alt som avhenger av Revit-versjonen er samlet her. Importeres bare av Loader og Addin.
+    Ny Revit-versjon: sjekk .NET-kravet i Autodesk sin "What's New" for API-et, og legg til en linje under.
+  -->
+  <PropertyGroup>
+    <!-- Revit 2025 og 2026 ble levert på .NET 8. Autodesk flytter dem til .NET 10, men en net8-addin
+         lastes fortsatt i en .NET 10-prosess. Revit 2027 krever .NET 10. -->
+    <RevitDotNet Condition="'$(RevitDotNet)' == '' and '$(RevitVersion)' &lt; '2027'">net8.0-windows</RevitDotNet>
+    <RevitDotNet Condition="'$(RevitDotNet)' == '' and '$(RevitVersion)' &gt;= '2027'">net10.0-windows</RevitDotNet>
+    <TargetFramework>$(RevitDotNet)</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RevitInstallDir>$(ProgramW6432)\Autodesk\Revit $(RevitVersion)</RevitInstallDir>
+    <RevitAddinsDir>$(APPDATA)\Autodesk\Revit\Addins\$(RevitVersion)</RevitAddinsDir>
+    <FjaeremtoolsDataDir>$(LOCALAPPDATA)\Fjaeremtools\Revit$(RevitVersion)</FjaeremtoolsDataDir>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <!-- REVIT2025, REVIT2024_OR_GREATER osv. Brukes bare i RevitCompat.cs. -->
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);REVIT$(RevitVersion)</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &gt;= '2024'">$(DefineConstants);REVIT2024_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &gt;= '2025'">$(DefineConstants);REVIT2025_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &gt;= '2026'">$(DefineConstants);REVIT2026_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &gt;= '2027'">$(DefineConstants);REVIT2027_OR_GREATER</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Installert Revit: bruk DLL-ene derfra. Private=false: de skal aldri kopieres med. -->
+  <ItemGroup Condition="Exists('$(RevitInstallDir)\RevitAPI.dll')">
+    <Reference Include="RevitAPI">
+      <HintPath>$(RevitInstallDir)\RevitAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath>$(RevitInstallDir)\RevitAPIUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Uten Revit (byggeserver, Linux): bare referansepakker for kompilering, ingenting kopieres ut. -->
+  <ItemGroup Condition="!Exists('$(RevitInstallDir)\RevitAPI.dll')">
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitVersion).*" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitVersion).*" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

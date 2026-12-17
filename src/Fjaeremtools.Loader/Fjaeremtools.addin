@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>Fjaeremtools</Name>
+    <Assembly>Fjaeremtools\Fjaeremtools.Loader.dll</Assembly>
+    <FullClassName>Fjaeremtools.Loader.LoaderApp</FullClassName>
+    <ClientId>5c197d74-4be5-4bec-91f7-dc13a7f72f55</ClientId>
+    <VendorId>FJAEREMTOOLS</VendorId>
+    <VendorDescription>Fjæremtools</VendorDescription>
+  </AddIn>
+</RevitAddIns>

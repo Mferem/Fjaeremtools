@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Selve addinen. Lastes av Fjaeremtools.Loader fra en versjonsmappe, aldri direkte fra Addins-mappen.
+    Hvert bygg på Windows legges i en ny mappe med tidsstempel, så det går å bygge mens Revit er åpen.
+    Den nye versjonen tas i bruk neste gang Revit starter.
+  -->
+  <Import Project="..\..\build\Revit.props" />
+  <PropertyGroup>
+    <RootNamespace>Fjaeremtools.Revit</RootNamespace>
+    <AssemblyName>Fjaeremtools.Addin</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Fjaeremtools.Protocol\Fjaeremtools.Protocol.csproj" />
+    <InternalsVisibleTo Include="Fjaeremtools.Tests" />
+  </ItemGroup>
+
+  <Target Name="DeployAddin" AfterTargets="Build" Condition="'$(OS)' == 'Windows_NT' and '$(DeployToRevit)' != 'false'">
+    <PropertyGroup>
+      <BuildStamp>$([System.DateTime]::Now.ToString('yyyyMMdd-HHmmss'))</BuildStamp>
+      <VersionDir>$(FjaeremtoolsDataDir)\versions\$(BuildStamp)_$(Version)-dev</VersionDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <AddinFiles Include="$(OutDir)**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(AddinFiles)" DestinationFiles="@(AddinFiles->'$(VersionDir)\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Message Importance="high" Text="Fjaeremtools: addinen ligger i $(VersionDir) og tas i bruk neste gang Revit $(RevitVersion) starter." />
+  </Target>
+</Project>

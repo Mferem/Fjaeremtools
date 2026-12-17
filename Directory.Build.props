@@ -1,0 +1,15 @@
+<Project>
+  <!-- Felles innstillinger for alle prosjekter. -->
+  <PropertyGroup>
+    <!-- Revit-versjonen det bygges for. Endre her, eller bygg med -p:RevitVersion=2026. -->
+    <RevitVersion Condition="'$(RevitVersion)' == ''">2025</RevitVersion>
+    <Version>0.1.0</Version>
+    <Company>Fjæremtools</Company>
+    <Product>Fjæremtools</Product>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

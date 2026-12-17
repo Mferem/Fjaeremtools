@@ -1,0 +1,17 @@
+name: build
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      # Uten Revit installert brukes referansepakkene fra NuGet. DeployToRevit=false: ingen kopiering til Revit.
+      - run: dotnet build Fjaeremtools.sln -c Release -p:DeployToRevit=false
+      - run: dotnet test tests/Fjaeremtools.Tests -c Release --no-build
